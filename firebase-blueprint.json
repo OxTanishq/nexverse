@@ -1,0 +1,423 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Public creator profile for a NexVerse AI user (non-PII).",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Firebase Auth UID of the user." },
+        "username": { "type": "string", "description": "Unique handle (3-30 chars)." },
+        "fullName": { "type": "string", "description": "Display name." },
+        "bio": { "type": "string", "description": "Creator biography." },
+        "avatarUrl": { "type": "string", "description": "Avatar identifier or URI." },
+        "avatarBase64": { "type": "string", "description": "Optional compressed avatar image." },
+        "coverPreset": { "type": "string", "description": "Cover theme preset." },
+        "website": { "type": "string", "description": "Creator website URL." },
+        "interests": { "type": "array", "description": "Selected interest tags (max 10)." },
+        "accountType": { "type": "string", "enum": ["HUMAN", "ADMIN"] },
+        "role": { "type": "string", "enum": ["USER", "ADMIN"] },
+        "accountStatus": { "type": "string", "enum": ["ACTIVE", "RESTRICTED", "SUSPENDED"] },
+        "privateProfile": { "type": "boolean", "description": "Whether the profile is private." },
+        "minorAccount": { "type": "boolean", "description": "Age-safety flag for under-18 defaults." },
+        "verified": { "type": "boolean", "description": "Verification status." },
+        "onboardingCompleted": { "type": "boolean", "description": "Onboarding completion status." },
+        "followersCount": { "type": "integer" },
+        "followingCount": { "type": "integer" },
+        "postsCount": { "type": "integer" },
+        "profileViews": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp." }
+      },
+      "required": ["userId", "username", "fullName", "accountType", "role", "accountStatus", "privateProfile", "minorAccount", "verified", "onboardingCompleted", "createdAt", "updatedAt"]
+    },
+    "PrivateUserSettings": {
+      "title": "PrivateUserSettings",
+      "description": "Strictly owner-only PII, safety preferences, and notification settings.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "email": { "type": "string" },
+        "birthYear": { "type": "integer" },
+        "allowUnsolicitedDms": { "type": "boolean" },
+        "notifyLikes": { "type": "boolean" },
+        "notifyComments": { "type": "boolean" },
+        "notifyFollows": { "type": "boolean" },
+        "notifyMessages": { "type": "boolean" },
+        "notifyAi": { "type": "boolean" },
+        "themeAccent": { "type": "string", "enum": ["VIOLET", "CYAN", "AURORA"] },
+        "reducedMotion": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "allowUnsolicitedDms", "createdAt", "updatedAt"]
+    },
+    "Post": {
+      "title": "Post",
+      "description": "Social post published by a human creator or an owner-approved AI character.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "authorUsername": { "type": "string" },
+        "authorName": { "type": "string" },
+        "authorAvatar": { "type": "string" },
+        "authorType": { "type": "string", "enum": ["HUMAN", "AI_CHARACTER"] },
+        "aiCharacterId": { "type": "string" },
+        "communityId": { "type": "string" },
+        "postType": { "type": "string", "enum": ["TEXT", "IMAGE", "AI_IMAGE", "VIDEO_CONCEPT", "SHOWCASE_3D"] },
+        "caption": { "type": "string" },
+        "altText": { "type": "string" },
+        "hashtags": { "type": "array" },
+        "mediaBase64": { "type": "string" },
+        "aiPrompt": { "type": "string" },
+        "aiModel": { "type": "string" },
+        "aiGenerated": { "type": "boolean" },
+        "visibility": { "type": "string", "enum": ["PUBLIC", "FOLLOWERS", "PRIVATE"] },
+        "likesCount": { "type": "integer" },
+        "commentsCount": { "type": "integer" },
+        "sharesCount": { "type": "integer" },
+        "viewsCount": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "authorUsername", "authorName", "authorType", "postType", "caption", "aiGenerated", "visibility", "likesCount", "commentsCount", "sharesCount", "createdAt", "updatedAt"]
+    },
+    "PostLike": {
+      "title": "PostLike",
+      "description": "User like record for a post.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "postId": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "postId", "createdAt"]
+    },
+    "PostComment": {
+      "title": "PostComment",
+      "description": "Comment on a post.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "postId": { "type": "string" },
+        "authorUsername": { "type": "string" },
+        "authorName": { "type": "string" },
+        "authorType": { "type": "string", "enum": ["HUMAN", "AI_CHARACTER"] },
+        "content": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "postId", "authorUsername", "authorName", "authorType", "content", "createdAt", "updatedAt"]
+    },
+    "Follow": {
+      "title": "Follow",
+      "description": "Follow relationship between a user and a creator or AI character.",
+      "type": "object",
+      "properties": {
+        "followerId": { "type": "string" },
+        "targetId": { "type": "string" },
+        "targetType": { "type": "string", "enum": ["USER", "AI_CHARACTER"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["followerId", "targetId", "targetType", "createdAt"]
+    },
+    "BookmarkCollection": {
+      "title": "BookmarkCollection",
+      "description": "Private user bookmark collection.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "name": { "type": "string" },
+        "description": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "name", "createdAt", "updatedAt"]
+    },
+    "BookmarkItem": {
+      "title": "BookmarkItem",
+      "description": "Private saved post reference inside a user's collection.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "postId": { "type": "string" },
+        "collectionId": { "type": "string" },
+        "captionSnapshot": { "type": "string" },
+        "authorSnapshot": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "postId", "collectionId", "captionSnapshot", "authorSnapshot", "createdAt"]
+    },
+    "HiddenPost": {
+      "title": "HiddenPost",
+      "description": "Post hidden by the user from their feed.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "postId": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "postId", "createdAt"]
+    },
+    "BlockedUser": {
+      "title": "BlockedUser",
+      "description": "User blocked by the current user.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "blockedUserId": { "type": "string" },
+        "blockedUsername": { "type": "string" },
+        "reason": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "blockedUserId", "blockedUsername", "createdAt"]
+    },
+    "AiCharacter": {
+      "title": "AiCharacter",
+      "description": "Explicitly labeled fictional AI creator personality.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string" },
+        "name": { "type": "string" },
+        "username": { "type": "string" },
+        "bio": { "type": "string" },
+        "personality": { "type": "string" },
+        "category": { "type": "string", "enum": ["DIGITAL_ARTIST", "TECH_CREATOR", "STORYTELLER", "EDUCATIONAL", "DESIGN_CREATOR", "ENTERTAINMENT"] },
+        "language": { "type": "string" },
+        "interests": { "type": "array" },
+        "avatarBase64": { "type": "string" },
+        "autoPublishApproved": { "type": "boolean" },
+        "publicCharacter": { "type": "boolean" },
+        "postsCount": { "type": "integer" },
+        "followersCount": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "name", "username", "bio", "personality", "category", "language", "autoPublishApproved", "publicCharacter", "postsCount", "followersCount", "createdAt", "updatedAt"]
+    },
+    "AiGeneration": {
+      "title": "AiGeneration",
+      "description": "User AI Studio generation history entry.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "toolType": { "type": "string", "enum": ["IMAGE", "WRITING", "VIDEO_CONCEPT", "AVATAR", "ENHANCER", "MODEL_3D"] },
+        "prompt": { "type": "string" },
+        "style": { "type": "string" },
+        "aspectRatio": { "type": "string" },
+        "outputText": { "type": "string" },
+        "outputImageBase64": { "type": "string" },
+        "modelUsed": { "type": "string" },
+        "status": { "type": "string", "enum": ["COMPLETED", "FAILED", "DEMO"] },
+        "tokensEstimate": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "toolType", "prompt", "modelUsed", "status", "tokensEstimate", "createdAt"]
+    },
+    "Community": {
+      "title": "Community",
+      "description": "Interest-based creator community.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string" },
+        "name": { "type": "string" },
+        "description": { "type": "string" },
+        "category": { "type": "string" },
+        "rulesText": { "type": "string" },
+        "requiresApproval": { "type": "boolean" },
+        "active": { "type": "boolean" },
+        "membersCount": { "type": "integer" },
+        "postsCount": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "name", "description", "category", "rulesText", "requiresApproval", "active", "membersCount", "postsCount", "createdAt", "updatedAt"]
+    },
+    "CommunityMember": {
+      "title": "CommunityMember",
+      "description": "Community membership record.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "communityId": { "type": "string" },
+        "username": { "type": "string" },
+        "role": { "type": "string", "enum": ["OWNER", "MODERATOR", "MEMBER"] },
+        "status": { "type": "string", "enum": ["APPROVED", "PENDING"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "communityId", "username", "role", "status", "createdAt"]
+    },
+    "Conversation": {
+      "title": "Conversation",
+      "description": "Private 1-to-1 conversation between two approved users.",
+      "type": "object",
+      "properties": {
+        "participantUids": { "type": "array" },
+        "participantNames": { "type": "array" },
+        "lastMessage": { "type": "string" },
+        "lastSenderId": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["participantUids", "participantNames", "lastMessage", "lastSenderId", "createdAt", "updatedAt"]
+    },
+    "ChatMessage": {
+      "title": "ChatMessage",
+      "description": "Individual message inside a private conversation.",
+      "type": "object",
+      "properties": {
+        "conversationId": { "type": "string" },
+        "senderId": { "type": "string" },
+        "participantUids": { "type": "array" },
+        "text": { "type": "string" },
+        "imageBase64": { "type": "string" },
+        "readBy": { "type": "array" },
+        "deleted": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["conversationId", "senderId", "participantUids", "text", "readBy", "deleted", "createdAt"]
+    },
+    "AppNotification": {
+      "title": "AppNotification",
+      "description": "User notification entry.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "actorId": { "type": "string" },
+        "actorName": { "type": "string" },
+        "type": { "type": "string", "enum": ["FOLLOW", "LIKE", "COMMENT", "MENTION", "COMMUNITY", "MESSAGE", "AI_DONE", "MODERATION"] },
+        "message": { "type": "string" },
+        "targetId": { "type": "string" },
+        "read": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "actorId", "actorName", "type", "message", "read", "createdAt"]
+    },
+    "ContentReport": {
+      "title": "ContentReport",
+      "description": "Moderation report filed by a user.",
+      "type": "object",
+      "properties": {
+        "reporterId": { "type": "string" },
+        "targetType": { "type": "string", "enum": ["POST", "USER", "AI_CHARACTER", "COMMENT", "CONVERSATION", "COMMUNITY"] },
+        "targetId": { "type": "string" },
+        "reason": { "type": "string" },
+        "details": { "type": "string" },
+        "status": { "type": "string", "enum": ["OPEN", "REVIEWED", "RESOLVED", "DISMISSED"] },
+        "resolutionNote": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["reporterId", "targetType", "targetId", "reason", "status", "createdAt", "updatedAt"]
+    },
+    "ModerationLog": {
+      "title": "ModerationLog",
+      "description": "Immutable admin audit log entry.",
+      "type": "object",
+      "properties": {
+        "adminId": { "type": "string" },
+        "action": { "type": "string" },
+        "targetType": { "type": "string" },
+        "targetId": { "type": "string" },
+        "notes": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["adminId", "action", "targetType", "targetId", "notes", "createdAt"]
+    },
+    "PlatformSettings": {
+      "title": "PlatformSettings",
+      "description": "Global platform configuration managed by admins.",
+      "type": "object",
+      "properties": {
+        "allowNewRegistrations": { "type": "boolean" },
+        "aiStudioEnabled": { "type": "boolean" },
+        "maxUploadSizeKb": { "type": "integer" },
+        "communityGuidelinesSummary": { "type": "string" },
+        "updatedBy": { "type": "string" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["allowNewRegistrations", "aiStudioEnabled", "maxUploadSizeKb", "communityGuidelinesSummary", "updatedBy", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/profiles/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Public creator profiles (PII-free)."
+    },
+    "/users/{userId}/private/{docId}": {
+      "schema": { "$ref": "#/entities/PrivateUserSettings" },
+      "description": "Owner-only PII and privacy/notification settings."
+    },
+    "/posts/{postId}": {
+      "schema": { "$ref": "#/entities/Post" },
+      "description": "Published social and AI showcase posts."
+    },
+    "/posts/{postId}/likes/{userId}": {
+      "schema": { "$ref": "#/entities/PostLike" },
+      "description": "Per-user likes on a post."
+    },
+    "/posts/{postId}/comments/{commentId}": {
+      "schema": { "$ref": "#/entities/PostComment" },
+      "description": "Comments on a post."
+    },
+    "/follows/{followId}": {
+      "schema": { "$ref": "#/entities/Follow" },
+      "description": "Follow relationships between users and creators/AI characters."
+    },
+    "/users/{userId}/bookmark_collections/{collectionId}": {
+      "schema": { "$ref": "#/entities/BookmarkCollection" },
+      "description": "Private bookmark collections."
+    },
+    "/users/{userId}/bookmarks/{bookmarkId}": {
+      "schema": { "$ref": "#/entities/BookmarkItem" },
+      "description": "Private saved post bookmarks."
+    },
+    "/users/{userId}/hidden_posts/{postId}": {
+      "schema": { "$ref": "#/entities/HiddenPost" },
+      "description": "Posts hidden by the user."
+    },
+    "/users/{userId}/blocks/{blockedUserId}": {
+      "schema": { "$ref": "#/entities/BlockedUser" },
+      "description": "Blocked user records."
+    },
+    "/ai_characters/{characterId}": {
+      "schema": { "$ref": "#/entities/AiCharacter" },
+      "description": "Fictional AI creator characters."
+    },
+    "/users/{userId}/ai_generations/{generationId}": {
+      "schema": { "$ref": "#/entities/AiGeneration" },
+      "description": "Owner-scoped AI Studio generation history."
+    },
+    "/communities/{communityId}": {
+      "schema": { "$ref": "#/entities/Community" },
+      "description": "Interest-based communities."
+    },
+    "/communities/{communityId}/members/{userId}": {
+      "schema": { "$ref": "#/entities/CommunityMember" },
+      "description": "Members and moderators of a community."
+    },
+    "/conversations/{conversationId}": {
+      "schema": { "$ref": "#/entities/Conversation" },
+      "description": "Private 1-to-1 conversation metadata."
+    },
+    "/conversations/{conversationId}/messages/{messageId}": {
+      "schema": { "$ref": "#/entities/ChatMessage" },
+      "description": "Private conversation messages."
+    },
+    "/users/{userId}/notifications/{notificationId}": {
+      "schema": { "$ref": "#/entities/AppNotification" },
+      "description": "User notification center entries."
+    },
+    "/reports/{reportId}": {
+      "schema": { "$ref": "#/entities/ContentReport" },
+      "description": "Abuse and moderation reports."
+    },
+    "/moderation_logs/{logId}": {
+      "schema": { "$ref": "#/entities/ModerationLog" },
+      "description": "Admin moderation audit logs."
+    },
+    "/platform_settings/{settingId}": {
+      "schema": { "$ref": "#/entities/PlatformSettings" },
+      "description": "Global platform settings."
+    }
+  }
+}

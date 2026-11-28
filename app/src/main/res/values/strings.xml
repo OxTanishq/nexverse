@@ -1,0 +1,15 @@
+<resources>
+    <string name="app_name">NexVerse AI</string>
+    <string name="brand_title">NEXVERSE AI</string>
+    <string name="brand_tagline">Create. Connect. Imagine.</string>
+    <string name="hero_headline">THE FUTURE OF SOCIAL CONNECTION IS HERE.</string>
+    <string name="hero_subheading">Create without limits. Discover new ideas. Connect with a world powered by human creativity and artificial intelligence.</string>
+    <string name="sign_in_google">Sign in with Google</string>
+    <string name="explore_nexverse">Explore NEXVERSE</string>
+    <string name="create_account">Create Your Account</string>
+    <string name="ai_generated_badge">AI-GENERATED</string>
+    <string name="ai_character_badge">AI CHARACTER</string>
+    <string name="verified_creator_badge">VERIFIED</string>
+    <string name="error_generic">Something went wrong. Please try again.</string>
+    <string name="error_network">Network unavailable. Check your connection and retry.</string>
+</resources>
